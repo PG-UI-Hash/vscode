@@ -1,0 +1,24 @@
+name: Pratham Workspace Inspector tests
+
+on:
+  push:
+    branches: ["feature/pratham-workspace-inspector"]
+    paths:
+      - "extensions/pratham-workspace-inspector/**"
+      - ".github/workflows/pratham-workspace-inspector.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run isolated report tests
+        working-directory: extensions/pratham-workspace-inspector
+        run: npm test
