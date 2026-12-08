@@ -1,0 +1,88 @@
+'use strict';
+
+const path = require('path');
+const vscode = require('vscode');
+const { createReport, formatReport } = require('./report');
+
+const EXCLUDES = '**/{.git,node_modules,out,dist,build,coverage,.next,.venv}/**';
+
+async function activate(context) {
+  const command = vscode.commands.registerCommand('prathamWorkspaceInspector.inspect', inspectWorkspace);
+  context.subscriptions.push(command);
+}
+
+async function inspectWorkspace() {
+  const folders = vscode.workspace.workspaceFolders;
+  if (!folders || folders.length === 0) {
+    vscode.window.showInformationMessage('Open a workspace folder before running the inspector.');
+    return;
+  }
+
+  const config = vscode.workspace.getConfiguration('prathamWorkspaceInspector');
+  const maxFiles = Math.min(50000, Math.max(100, config.get('maxFiles', 10000)));
+  const largeFileBytes = Math.max(1024, config.get('largeFileBytes', 10 * 1024 * 1024));
+  const output = vscode.window.createOutputChannel('Pratham Workspace Inspector');
+
+  await vscode.window.withProgress({
+    location: vscode.ProgressLocation.Notification,
+    title: 'Inspecting workspace files',
+    cancellable: true
+  }, async (progress, token) => {
+    const inventory = [];
+    let truncated = false;
+    let inspected = 0;
+
+    for (const folder of folders) {
+      if (token.isCancellationRequested) break;
+      const found = await vscode.workspace.findFiles(
+        new vscode.RelativePattern(folder, '**/*'),
+        EXCLUDES,
+        maxFiles + 1
+      );
+      if (found.length > maxFiles) truncated = true;
+
+      const candidates = found.slice(0, maxFiles);
+      for (let offset = 0; offset < candidates.length; offset += 64) {
+        if (token.isCancellationRequested) break;
+        const batch = candidates.slice(offset, offset + 64);
+        const records = await Promise.all(batch.map(async uri => {
+          try {
+            const stat = await vscode.workspace.fs.stat(uri);
+            if (!(stat.type & vscode.FileType.File)) return null;
+            return {
+              path: path.join(folder.name, path.relative(folder.uri.fsPath, uri.fsPath)),
+              size: stat.size
+            };
+          } catch {
+            return null;
+          }
+        }));
+        inventory.push(...records.filter(Boolean));
+        inspected += batch.length;
+        progress.report({ message: inspected + ' files checked' });
+      }
+    }
+
+    if (token.isCancellationRequested) {
+      vscode.window.showInformationMessage('Workspace inspection cancelled. No files were changed.');
+      return;
+    }
+
+    const report = createReport(inventory, largeFileBytes);
+    output.clear();
+    output.appendLine(formatReport(report));
+    if (truncated) {
+      output.appendLine('');
+      output.appendLine('NOTE: The configured file limit was reached. This report is partial.');
+    }
+    output.show(true);
+    vscode.window.showInformationMessage(
+      'Workspace inspection complete: ' + report.fileCount + ' files checked' +
+      (truncated ? ' (partial scan)' : '') + '.'
+    );
+  });
+}
+
+function deactivate() {}
+
+module.exports = { activate, deactivate };
