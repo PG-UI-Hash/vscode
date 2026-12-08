@@ -34,14 +34,19 @@ async function inspectWorkspace() {
 
     for (const folder of folders) {
       if (token.isCancellationRequested) break;
+      const remaining = maxFiles - inventory.length;
+      if (remaining <= 0) {
+        truncated = true;
+        break;
+      }
       const found = await vscode.workspace.findFiles(
         new vscode.RelativePattern(folder, '**/*'),
         EXCLUDES,
-        maxFiles + 1
+        remaining + 1
       );
-      if (found.length > maxFiles) truncated = true;
+      if (found.length > remaining) truncated = true;
 
-      const candidates = found.slice(0, maxFiles);
+      const candidates = found.slice(0, remaining);
       for (let offset = 0; offset < candidates.length; offset += 64) {
         if (token.isCancellationRequested) break;
         const batch = candidates.slice(offset, offset + 64);
