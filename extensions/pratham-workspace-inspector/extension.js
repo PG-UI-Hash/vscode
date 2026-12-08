@@ -5,10 +5,14 @@ const vscode = require('vscode');
 const { createReport, formatReport } = require('./report');
 
 const EXCLUDES = '**/{.git,node_modules,out,dist,build,coverage,.next,.venv}/**';
+let outputChannel;
 
 async function activate(context) {
-  const command = vscode.commands.registerCommand('prathamWorkspaceInspector.inspect', inspectWorkspace);
-  context.subscriptions.push(command);
+  outputChannel = vscode.window.createOutputChannel('Pratham Workspace Inspector');
+  context.subscriptions.push(
+    outputChannel,
+    vscode.commands.registerCommand('prathamWorkspaceInspector.inspect', inspectWorkspace)
+  );
 }
 
 async function inspectWorkspace() {
