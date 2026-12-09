@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createReport, formatBytes, formatReport } = require('../report');
+const { createReport, formatBytes, formatReport, formatMarkdownReport } = require('../report');
 
 test('summarises extensions, bytes, empty files and large files', () => {
   const report = createReport([
@@ -52,4 +52,25 @@ test('formats byte counts and report sections', () => {
   assert.match(rendered, /FILE TYPES/);
   assert.match(rendered, /DUPLICATE BASENAMES/);
   assert.match(rendered, /README\.md/);
+});
+
+test('exports a Markdown report and marks partial scans', () => {
+  const report = createReport([
+    { path: 'src/app.js', size: 12 },
+    { path: 'src/README.md', size: 0 }
+  ]);
+  const markdown = formatMarkdownReport(report, {
+    partial: true,
+    workspaceNames: ['demo']
+  });
+  assert.match(markdown, /^# Workspace inspection report/m);
+  assert.match(markdown, /Partial \(file limit reached\)/);
+  assert.match(markdown, /\`demo\`/);
+  assert.match(markdown, /## Duplicate basenames/);
+});
+
+test('escapes filename delimiters in Markdown export', () => {
+  const report = createReport([{ path: 'src/a`b.js', size: 1 }]);
+  const markdown = formatMarkdownReport(report);
+  assert.match(markdown, /a\\\\`b\.js/);
 });
