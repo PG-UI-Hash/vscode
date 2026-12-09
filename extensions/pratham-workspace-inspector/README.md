@@ -29,3 +29,11 @@ npm test
 ```
 
 The report aggregation logic is deliberately separate from the VS Code API so it can be tested with Node's built-in test runner.
+
+## Markdown export
+
+Run **Pratham: Export Workspace Report** from the Command Palette to scan the current
+workspace and save a Markdown report using VS Code's save dialog. The export includes
+the scan timestamp, completeness status, file-type counts, large and empty files,
+largest files, and duplicate basenames. The extension writes only after the user
+chooses a destination; cancellation leaves the workspace unchanged.
