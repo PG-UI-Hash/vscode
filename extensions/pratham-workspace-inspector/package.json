@@ -11,13 +11,19 @@
   "type": "commonjs",
   "main": "./extension.js",
   "activationEvents": [
-    "onCommand:prathamWorkspaceInspector.inspect"
+    "onCommand:prathamWorkspaceInspector.inspect",
+    "onCommand:prathamWorkspaceInspector.export"
   ],
   "contributes": {
     "commands": [
       {
         "command": "prathamWorkspaceInspector.inspect",
         "title": "Pratham: Inspect Workspace",
+        "category": "Pratham"
+      },
+      {
+        "command": "prathamWorkspaceInspector.export",
+        "title": "Pratham: Export Workspace Report",
         "category": "Pratham"
       }
     ],
@@ -43,4 +49,4 @@
   "scripts": {
     "test": "node --test test/*.test.js"
   }
-}
+}\n
