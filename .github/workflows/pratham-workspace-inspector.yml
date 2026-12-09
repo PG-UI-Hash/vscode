@@ -2,7 +2,7 @@ name: Pratham Workspace Inspector tests
 
 on:
   push:
-    branches: ["feature/pratham-workspace-inspector"]
+    branches: ["feature/pratham-workspace-inspector-export"]
     paths:
       - "extensions/pratham-workspace-inspector/**"
       - ".github/workflows/pratham-workspace-inspector.yml"
@@ -14,11 +14,17 @@ permissions:
 jobs:
   report-tests:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: extensions/pratham-workspace-inspector
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - name: Run isolated report tests
-        working-directory: extensions/pratham-workspace-inspector
+          node-version: "22"
+      - name: Validate package manifest
+        run: node -e "JSON.parse(require('node:fs').readFileSync('package.json', 'utf8'))"
+      - name: Run report tests
         run: npm test
+      - name: Check extension JavaScript syntax
+        run: node --check extension.js && node --check report.js
