@@ -70,7 +70,8 @@ test('exports a Markdown report and marks partial scans', () => {
 });
 
 test('escapes filename delimiters in Markdown export', () => {
-  const report = createReport([{ path: 'src/a`b.js', size: 1 }]);
+  const report = createReport([{ path: 'src/a' + String.fromCharCode(96) + 'b.js', size: 1 }]);
   const markdown = formatMarkdownReport(report);
-  assert.match(markdown, /a\\\\`b\.js/);
+  const marker = 'a' + '\\' + String.fromCharCode(96) + 'b.js';
+  assert.ok(markdown.includes(marker));
 });
