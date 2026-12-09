@@ -106,7 +106,11 @@ function formatReport(report) {
 
 
 function escapeMarkdownCode(value) {
-  return String(value).replace(/\\\\/g, '\\\\\\\\').replace(/`/g, '\\\\`').replace(/\\r?\\n/g, '\\n');
+  return String(value)
+    .replace(/\\\\/g, '\\\\\\\\')
+    .replace(/`/g, '\\\\`')
+    .replace(/\\r/g, '')
+    .replace(/\\n/g, '\\\\n');
 }
 
 function formatMarkdownReport(report, options = {}) {
@@ -124,16 +128,11 @@ function formatMarkdownReport(report, options = {}) {
   }
 
   lines.push('', '## File types', '');
-  for (const [extension, count] of report.extensionCounts) {
-    lines.push('- ' + extension + ': ' + count);
-  }
+  for (const [extension, count] of report.extensionCounts) lines.push('- ' + extension + ': ' + count);
 
   const listPaths = (heading, values) => {
     lines.push('', '## ' + heading, '');
-    if (!values.length) {
-      lines.push('- None found.');
-      return;
-    }
+    if (!values.length) { lines.push('- None found.'); return; }
     for (const value of values) {
       const item = typeof value === 'string' ? value : value.path + ' (' + formatBytes(value.size) + ')';
       lines.push('- `' + escapeMarkdownCode(item) + '`');
@@ -143,19 +142,14 @@ function formatMarkdownReport(report, options = {}) {
   listPaths('Largest files', report.largestFiles);
   listPaths('Large files', report.largeFiles);
   listPaths('Empty files', report.emptyFiles);
-
   lines.push('', '## Duplicate basenames', '');
-  if (!report.duplicateBasenames.length) {
-    lines.push('- None found.');
-  } else {
-    for (const duplicate of report.duplicateBasenames) {
-      lines.push('- **' + escapeMarkdownCode(duplicate.basename) + '**');
-      for (const filePath of duplicate.paths) {
-        lines.push('  - `' + escapeMarkdownCode(filePath) + '`');
-      }
-    }
+  if (!report.duplicateBasenames.length) lines.push('- None found.');
+  else for (const duplicate of report.duplicateBasenames) {
+    lines.push('- **' + escapeMarkdownCode(duplicate.basename) + '**');
+    for (const filePath of duplicate.paths) lines.push('  - `' + escapeMarkdownCode(filePath) + '`');
   }
 
   return lines.join('\\n') + '\\n';
 }
-\nmodule.exports = { createReport, formatBytes, formatReport, formatMarkdownReport };
+
+module.exports = { createReport, formatBytes, formatReport, formatMarkdownReport };
