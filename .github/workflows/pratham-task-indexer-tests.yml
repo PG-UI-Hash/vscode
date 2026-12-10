@@ -1,0 +1,14 @@
+name: Pratham Task Indexer tests
+on:
+  push:
+    branches: ["feature/pratham-task-indexer"]
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node --test extensions/pratham-task-indexer/test/parser.test.js
