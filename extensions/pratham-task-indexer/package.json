@@ -1,0 +1,12 @@
+{
+  "name": "pratham-task-indexer",
+  "displayName": "Pratham Task Indexer",
+  "description": "Find TODO, FIXME, HACK and XXX markers in the current workspace.",
+  "version": "0.1.0",
+  "publisher": "pratham-tech",
+  "engines": {"vscode": "^1.90.0"},
+  "categories": ["Other"],
+  "main": "./src/extension.js",
+  "activationEvents": ["onCommand:prathamTaskIndexer.scan"],
+  "contributes": {"commands": [{"command": "prathamTaskIndexer.scan", "title": "Pratham: Index Workspace Tasks"}]}
+}
